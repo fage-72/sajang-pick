@@ -152,6 +152,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   font-size:.74rem;font-weight:800;letter-spacing:.03em;color:var(--muted);
 }
 .chip-label:hover{color:var(--accent)}
+.chip-label:not(:first-child){margin-left:12px}
 .chip-label::after{content:"";display:inline-block;width:1px;height:12px;background:var(--line);margin-left:9px;vertical-align:-1px}
 .chip-sub{padding:7px 13px;font-size:.83rem}
 .chip-sub[aria-pressed="true"]{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
