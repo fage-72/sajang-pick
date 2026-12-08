@@ -287,8 +287,8 @@ def build_article(guide, root="../"):
     slug = guide["slug"]
     url = rel(f"guides/{slug}.html")
     title = f'{guide["title"]} | {SITE_NAME}'
-    img_file, img_alt = GUIDE_IMAGES[slug]
-    img_url = f"{BASE_URL}/assets/img/{img_file}"
+    img_file, img_alt = GUIDE_IMAGES.get(slug, (None, ""))
+    img_url = f"{BASE_URL}/assets/img/{img_file}" if img_file else None
     ld_article = {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -298,8 +298,7 @@ def build_article(guide, root="../"):
         "datePublished": TODAY,
         "dateModified": TODAY,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
-        "image": [img_url],
-        "author": {"@type": "Organization", "name": f"{SITE_NAME} 편집팀"},
+        "image": [img_url] if img_url else [],        "author": {"@type": "Organization", "name": f"{SITE_NAME} 편집팀"},
         "publisher": {"@type": "Organization", "name": SITE_NAME},
         "about": guide["cat"],
     }
@@ -329,6 +328,14 @@ def build_article(guide, root="../"):
         sections.append(f'<h2 id="{sec["id"]}">{escape(sec["h2"])}</h2>')
         sections.append(render_blocks(sec["blocks"]))
     cost_items = "".join(f"<li>{t}</li>" for t in guide["cost_tips"])
+    figure_html = ""
+    if img_file:
+        figure_html = (
+            f'<figure class="article-figure">\n'
+            f'        <img src="{root}assets/img/{img_file}" alt="{a(img_alt)}" '
+            f'width="{IMG_W}" height="{IMG_H}" fetchpriority="high" decoding="async">\n'
+            f'        <figcaption>{IMG_CAPTION}</figcaption>\n'
+            f'      </figure>')
 
     body = f"""{header(root)}
 <main>
@@ -347,10 +354,7 @@ def build_article(guide, root="../"):
         <span>업데이트 {TODAY}</span>
       </div>
 {disclosure_block()}
-      <figure class="article-figure">
-        <img src="{root}assets/img/{img_file}" alt="{a(img_alt)}" width="{IMG_W}" height="{IMG_H}" fetchpriority="high" decoding="async">
-        <figcaption>{IMG_CAPTION}</figcaption>
-      </figure>
+      {figure_html}
       <div class="keybox">
         <h2>먼저 결론부터</h2>
         <ol>{key_items}</ol>
@@ -398,9 +402,9 @@ def build_index():
 
     cards = []
     for g in GUIDES:
-        img_file, img_alt = GUIDE_IMAGES[g["slug"]]
+        img_file, img_alt = GUIDE_IMAGES.get(g["slug"], (None, ""))
         cards.append(f"""      <article class="card" data-cat="{g["cat_key"]}">
-        <a class="card-thumb" href="guides/{g["slug"]}.html" tabindex="-1" aria-label="{a(g["h1"])} 가이드 열기"><img src="assets/img/{img_file}" alt="" width="{IMG_W}" height="{IMG_H}" loading="lazy" decoding="async"></a>
+        {f'<a class="card-thumb" href="guides/{g["slug"]}.html" tabindex="-1" aria-label="{a(g["h1"])} 가이드 열기"><img src="assets/img/{img_file}" alt="" width="{IMG_W}" height="{IMG_H}" loading="lazy" decoding="async"></a>' if img_file else ''}
         <div class="card-top"><span class="tag">{escape(g["cat"])}</span><span>약 {g["minutes"]}분</span></div>
         <h3><a href="guides/{g["slug"]}.html">{escape(g["h1"])}</a></h3>
         <p>{escape(g["summary"])}</p>
