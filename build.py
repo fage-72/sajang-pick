@@ -148,11 +148,11 @@ def footer(root):
 def disclosure_block(compact=False):
     if compact:
         return f"""  <div class="disclosure">
-    <span class="ico">i</span>
+    <span class="ico" aria-hidden="true">i</span>
     <p><b>광고 고지</b> — {DISCLOSURE}</p>
   </div>"""
     return f"""  <div class="disclosure">
-    <span class="ico">i</span>
+    <span class="ico" aria-hidden="true">i</span>
     <p><b>이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</b><br>제품 선정과 평가 기준은 판매 수수료와 무관하게 작성했습니다. 가격·재고는 시점에 따라 달라질 수 있습니다.</p>
   </div>"""
 
@@ -312,7 +312,7 @@ def build_article(guide, root="../"):
       </div>
 
       <section class="costs" aria-labelledby="cost-heading">
-        <h2 id="cost-heading"><span>₩</span> {escape(guide["cost_title"])}</h2>
+        <h2 id="cost-heading">{escape(guide["cost_title"])}</h2>
         <ul>{cost_items}</ul>
       </section>
 

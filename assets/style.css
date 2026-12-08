@@ -266,10 +266,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- cost tips ---------- */
 .costs{margin:44px 0 0;padding:26px 26px 24px;border-radius:16px;background:#fff;border:1px solid var(--line)}
 .costs h2{font-size:1.06rem;letter-spacing:-.02em}
-.costs h2 span{color:var(--accent)}
+.costs h2::before{content:"";display:inline-block;width:7px;height:7px;margin-right:9px;border-radius:2px;background:var(--accent);vertical-align:2px}
 .costs ul{list-style:none;margin-top:14px;display:grid;gap:10px}
 .costs li{position:relative;padding-left:20px;font-size:.93rem;line-height:1.72;color:#2c343d}
-.costs li::before{content:"₩";position:absolute;left:0;top:0;font-size:.82rem;font-weight:800;color:var(--accent);opacity:.8}
+.costs li::before{content:"";position:absolute;left:0;top:.66em;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.85}
 
 /* ---------- CTA ---------- */
 .cta{
