@@ -201,7 +201,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .article-figure{margin:0 0 30px}
 .article-figure img{
-  width:100%;height:auto;aspect-ratio:16 / 9;object-fit:cover;
+  width:100%;height:auto;aspect-ratio:16 / 9;max-height:460px;object-fit:cover;
   border-radius:14px;border:1px solid var(--line);background:#eef1f5;
 }
 .article-figure figcaption{margin-top:9px;font-size:.75rem;line-height:1.6;color:#98a0ab}
