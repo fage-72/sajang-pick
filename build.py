@@ -42,6 +42,16 @@ CATEGORIES = [
 
 LINKS = json.loads((ROOT_DIR / "links.json").read_text(encoding="utf-8"))
 
+# 홈 '한눈에 보기' 표: slug -> (결정 기준, 사기 전 확인)
+QUICK = {
+    "table-fridge": ("간냉식/직냉식, 폭 900·1200", "반입 경로 실측, 패킹 단품 판매"),
+    "fryer": ("유조 용량, 가스/전기", "전기 배선 용량, 후드 풍량"),
+    "packaging": ("PP/PET 내열, 개당 단가", "뚜껑 별도 여부, 필름 규격"),
+    "pos-receipt": ("57mm/80mm, 롤 지름", "3년치 감열지 비용"),
+    "hygiene-supplies": ("기본분야 산가·보관 온도", "평가표 최신 개정본"),
+    "air-cctv": ("청정면적·제습량·녹화일수", "필터 연 비용, 촬영 안내판"),
+}
+
 KST = timezone(timedelta(hours=9))
 TODAY = datetime.now(KST).date().isoformat()
 
@@ -344,6 +354,12 @@ def build_index():
       </article>""")
     cards_html = "\n".join(cards)
 
+    quick_rows = "".join(
+        f'<tr><td><a href="guides/{g["slug"]}.html">{escape(g["cat"])}</a></td>'
+        f'<td>{QUICK[g["slug"]][0]}</td><td>{QUICK[g["slug"]][1]}</td></tr>'
+        for g in GUIDES
+    )
+
     ld = [
         {
             "@context": "https://schema.org",
@@ -408,6 +424,24 @@ def build_index():
           <p>패킹·힌지·팬모터·필터를 단품으로 살 수 있는지 확인합니다. 부품이 없으면 고장이 곧 폐기입니다.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="quick">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">At a glance</p>
+        <h2>한눈에 보는 6개 장비 선택 기준</h2>
+        <p>시간이 없을 때는 이 표만 봐도 어디서 갈리는지 알 수 있습니다. 행을 누르면 해당 가이드로 이동합니다.</p>
+      </div>
+      <div class="table-wrap quick-table">
+        <table>
+          <caption>장비·비품별 결정 기준과 구매 전 확인 사항</caption>
+          <thead><tr><th scope="col">장비·비품</th><th scope="col">이걸로 결정됩니다</th><th scope="col">사기 전 확인</th></tr></thead>
+          <tbody>{quick_rows}</tbody>
+        </table>
+      </div>
+      <p class="table-hint">표는 좌우로 넘겨서 볼 수 있습니다.</p>
     </div>
   </section>
 

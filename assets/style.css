@@ -51,9 +51,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   border-bottom:1px solid var(--line);
 }
 .site-header .wrap{display:flex;align-items:center;gap:18px;height:62px}
-.brand{display:flex;align-items:baseline;gap:9px;font-weight:800;font-size:1.16rem;letter-spacing:-.04em}
+.brand{display:flex;align-items:baseline;font-weight:800;font-size:1.16rem;letter-spacing:-.04em}
 .brand em{font-style:normal;color:var(--accent)}
-.brand span{font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.brand span{margin-left:9px;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:-.01em}
 .nav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:.92rem;font-weight:600;color:var(--ink-2)}
 .nav a:hover{color:var(--accent)}
 .nav .nav-cta{
@@ -244,6 +244,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .table-wrap tbody tr:nth-child(even) td:first-child{background:#fafbfc}
 .table-hint{display:none;margin:8px 2px 0;font-size:.76rem;color:#98a0ab}
 @media (max-width:720px){.table-hint{display:block}}
+.quick-table table{min-width:640px}
+.quick-table td:first-child a{border-bottom:1px solid rgba(232,89,12,.35)}
+.quick-table td:first-child a:hover{color:var(--accent)}
 
 /* ---------- checklist ---------- */
 .checklist{
