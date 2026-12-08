@@ -15,7 +15,8 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
-BASE_URL = "https://fage-72.github.io/sajang-pick"
+BASE_URL = "https://pick.sajangtip.com"
+SITE_HOST = "pick.sajangtip.com"
 SITE_NAME = "사장픽"
 SITE_TAGLINE = "식당·자영업 장비·비품 실전 비교"
 DISCLOSURE = ("이 게시물은 쿠팡 파트너스 활동의 일환으로, "
@@ -548,13 +549,13 @@ def build_about():
 
 
 def build_404():
-    root = "/sajang-pick/"
+    root = "/"
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>페이지를 찾을 수 없습니다 | {SITE_NAME}</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/sajang-pick/assets/style.css">
+<link rel="stylesheet" href="{root}assets/style.css">
 </head><body>
 {header(root)}
 <main><div class="wrap"><div class="page">
@@ -608,6 +609,7 @@ def main():
     (DOCS / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n", encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+    (DOCS / "CNAME").write_text(SITE_HOST + "\n", encoding="utf-8")
 
     total = len(GUIDES)
     print(f"built {total} guides + index/about/404 + sitemap/robots -> {DOCS}")

@@ -3,7 +3,7 @@
 식당·자영업 매장의 장비와 비품을 비교하는 정보 사이트입니다.
 정적 HTML로 만들고 GitHub Pages로 배포합니다.
 
-- 공개 주소: https://fage-72.github.io/sajang-pick/
+- 공개 주소: https://pick.sajangtip.com/ (GitHub Pages 커스텀 도메인, docs/CNAME 자동 생성)
 - 콘텐츠: 비교 가이드 6편 (냉장·냉동 / 튀김기 / 포장·배달 / POS·소모품 / 위생·소독 / 환경·안전)
 
 ## 구조
