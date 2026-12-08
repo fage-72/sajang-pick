@@ -139,6 +139,98 @@
           "url": "https://link.coupang.com/a/jjO85fD1CC"
         }
       ]
+    },
+    "food-korean": {
+      "heading": "업소용 고춧가루·양조간장·김치 가격 확인",
+      "items": [
+        {
+          "label": "가온 고춧가루 한식용 1kg",
+          "note": "중국산 HACCP, 100g당 990원 수준",
+          "query": "업소용 고춧가루 1kg",
+          "url": "https://link.coupang.com/a/jjVlcLJGnI"
+        },
+        {
+          "label": "오뚜기 양조간장 15L",
+          "note": "업소용 대용량, 조림·소스 베이스",
+          "query": "업소용 양조간장 15L",
+          "url": "https://link.coupang.com/a/jjVmYdNU16"
+        },
+        {
+          "label": "반찬단지 배추김치 10kg",
+          "note": "절임·양념 완료, 업소용 규격",
+          "query": "업소용 김치 10kg",
+          "url": "https://link.coupang.com/a/jjVoYHunkW"
+        }
+      ]
+    },
+    "food-japanese": {
+      "heading": "생빵가루·쯔유·우동면 가격 확인",
+      "items": [
+        {
+          "label": "새마원 습식 고바 식빵가루 1kg",
+          "note": "돈카츠·튀김용 생빵가루",
+          "query": "업소용 생빵가루 1kg",
+          "url": "https://link.coupang.com/a/jjVqgW80nQ"
+        },
+        {
+          "label": "미즈칸 쯔유 1.8L 2개",
+          "note": "농축 쯔유, 우동·튀김 소스",
+          "query": "업소용 쯔유 1.8L",
+          "url": "https://link.coupang.com/a/jjVrzO9pkG"
+        },
+        {
+          "label": "천일사누끼 냉동우동면 230g 20개",
+          "note": "사누끼 냉동면, 1인분 230g",
+          "query": "업소용 냉동 우동면",
+          "url": "https://link.coupang.com/a/jjVsQMZ6Jw"
+        }
+      ]
+    },
+    "food-chinese": {
+      "heading": "식용유·춘장·굴소스 가격 확인",
+      "items": [
+        {
+          "label": "오뚜기 콩기름 18L",
+          "note": "발연점 높은 업소용 대용량",
+          "query": "업소용 식용유 18L",
+          "url": "https://link.coupang.com/a/jjVt7zixZA"
+        },
+        {
+          "label": "대한제분 쿡스 볶음춘장 10kg",
+          "note": "볶음춘장, 짜장 베이스",
+          "query": "업소용 춘장 10kg",
+          "url": "https://link.coupang.com/a/jjVwMOv456"
+        },
+        {
+          "label": "새마원 만능 굴소스 10kg",
+          "note": "남해굴 사용 업소용 굴소스",
+          "query": "업소용 굴소스 5kg",
+          "url": "https://link.coupang.com/a/jjVxWLnRQa"
+        }
+      ]
+    },
+    "food-western": {
+      "heading": "파스타면·올리브오일·홀토마토 가격 확인",
+      "items": [
+        {
+          "label": "바릴라 스파게티면 5kg",
+          "note": "이탈리아 건면, 업소용 5kg",
+          "query": "업소용 스파게티면 5kg",
+          "url": "https://link.coupang.com/a/jjVy740Vz2"
+        },
+        {
+          "label": "미가사 파티니 포마스 올리브오일 5L",
+          "note": "가열·튀김용 포마스 5L",
+          "query": "업소용 올리브오일 5L",
+          "url": "https://link.coupang.com/a/jjVAjrUdI4"
+        },
+        {
+          "label": "무티 토마토 홀 파스타소스 2.5kg",
+          "note": "홀 토마토 통조림, 소스 베이스",
+          "query": "업소용 홀토마토 3kg",
+          "url": "https://link.coupang.com/a/jjVBsUJaMe"
+        }
+      ]
     }
   }
 }

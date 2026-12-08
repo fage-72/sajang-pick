@@ -4,7 +4,9 @@
 정적 HTML로 만들고 GitHub Pages로 배포합니다.
 
 - 공개 주소: https://pick.sajangtip.com/ (GitHub Pages 커스텀 도메인, docs/CNAME 자동 생성)
-- 콘텐츠: 비교 가이드 6편 (냉장·냉동 / 튀김기 / 포장·배달 / POS·소모품 / 위생·소독 / 환경·안전)
+- 콘텐츠: 비교 가이드 10편
+  - 장비·비품 6편 (냉장·냉동 / 튀김기 / 포장·배달 / POS·소모품 / 위생·소독 / 환경·안전)
+  - 식자재 4편 (한식 / 일식 / 중식 / 양식)
 
 ## 구조
 
@@ -12,6 +14,7 @@
 build.py            정적 사이트 생성기
 content_g1.py        가이드 1~3 (데이터)
 content_g2.py        가이드 4~6 (데이터)
+content_food.py      가이드 7~10 식자재 (데이터)
 links.json          쿠팡 파트너스 링크 설정 (여기만 고치면 됨)
 assets/             style.css, app.js, img/ (가이드 대표 이미지·홈 히어로)
 docs/               빌드 결과물 (GitHub Pages 배포 경로)
@@ -42,9 +45,10 @@ python3 build.py
 
 ## 가이드 추가하기
 
-`content_g1.py` 또는 `content_g2.py` 의 `GUIDES` 리스트에 항목을 추가하고,
+`content_g1.py` / `content_g2.py` / `content_food.py` 의 `GUIDES` 리스트에 항목을 추가하고,
 `links.json` 의 `guides` 에 같은 `slug` 를 넣은 뒤 `python3 build.py` 를 실행합니다.
 홈 카드, sitemap, 관련 가이드 링크가 자동으로 갱신됩니다.
+`build.py` 의 `PRIMARY_CATS`·`CAT_GROUPS` 에 카테고리를 등록하면 홈 필터에도 나타납니다.
 
 대표 이미지를 넣으려면 `assets/img/` 에 16:9 JPG(1600×900 권장)를 넣고
 `build.py` 의 `GUIDE_IMAGES` 에 `slug: (파일명, 대체 텍스트)` 를 추가합니다.

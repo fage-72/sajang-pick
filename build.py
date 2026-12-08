@@ -28,8 +28,9 @@ ASSETS_SRC = ROOT_DIR / "assets"
 
 from content_g1 import GUIDES as G1  # noqa: E402
 from content_g2 import GUIDES as G2  # noqa: E402
+from content_food import GUIDES as G3  # noqa: E402
 
-GUIDES = G1 + G2
+GUIDES = G1 + G2 + G3
 BY_SLUG = {g["slug"]: g for g in GUIDES}
 
 # 가이드별 대표 이미지: slug -> (파일명, 대체 텍스트)
@@ -53,6 +54,18 @@ GUIDE_IMAGES = {
     "air-cctv": (
         "air-cctv.jpg",
         "식당 홀에 세워 둔 공기청정기와 천장에 설치된 돔형 CCTV 카메라"),
+    "food-korean": (
+        "food-korean.jpg",
+        "스테인리스 작업대 위에 담긴 고춧가루와 간장, 김치 통이 놓인 한식 주방 준비대"),
+    "food-japanese": (
+        "food-japanese.jpg",
+        "생빵가루와 쯔유, 우동면, 와사비가 가지런히 놓인 일식 조리 준비대"),
+    "food-chinese": (
+        "food-chinese.jpg",
+        "대용량 식용유와 춘장, 굴소스, 중화면이 놓인 중식 주방 조리대"),
+    "food-western": (
+        "food-western.jpg",
+        "파스타 건면과 올리브오일, 홀 토마토 통조림, 파르미지아노 치즈가 놓인 양식 준비대"),
 }
 HERO_IMAGE = (
     "hero-kitchen.jpg",
@@ -60,15 +73,33 @@ HERO_IMAGE = (
 IMG_CAPTION = "이미지는 이해를 돕기 위한 연출 컷입니다. 실제 추천 제품과 다를 수 있습니다."
 IMG_W, IMG_H = 1600, 900
 
-CATEGORIES = [
+# 대분류 필터와 세부 필터. 카드에는 '그룹 + cat_key' 토큰이 붙는다.
+PRIMARY_CATS = [
     ("all", "전체"),
-    ("cold", "주방 냉장·냉동"),
-    ("cooking", "조리·튀김"),
-    ("packing", "포장·배달"),
-    ("pos", "POS·소모품"),
-    ("hygiene", "위생·소독"),
-    ("env", "환경·안전"),
+    ("gear", "장비·비품"),
+    ("food", "식자재"),
 ]
+CAT_GROUPS = [
+    ("gear", "장비·비품", [
+        ("cold", "주방 냉장·냉동"),
+        ("cooking", "조리·튀김"),
+        ("packing", "포장·배달"),
+        ("pos", "POS·소모품"),
+        ("hygiene", "위생·소독"),
+        ("env", "환경·안전"),
+    ]),
+    ("food", "식자재", [
+        ("food-korean", "한식"),
+        ("food-japanese", "일식"),
+        ("food-chinese", "중식"),
+        ("food-western", "양식"),
+    ]),
+]
+
+
+def guide_group(g):
+    return "food" if g["cat_key"].startswith("food") else "gear"
+
 
 LINKS = json.loads((ROOT_DIR / "links.json").read_text(encoding="utf-8"))
 
@@ -84,6 +115,10 @@ QUICK = {
     "pos-receipt": ("57mm/80mm, 롤 지름", "3년치 감열지 비용"),
     "hygiene-supplies": ("기본분야 산가·보관 온도", "평가표 최신 개정본"),
     "air-cctv": ("청정면적·제습량·녹화일수", "필터 연 비용, 촬영 안내판"),
+    "food-korean": ("고춧가루 등급·입자, 100g당 단가", "원산지 표시, 개봉 후 냉장 보관"),
+    "food-japanese": ("생빵가루 vs 건식, 쯔유 배율", "냉동 해동 계획, 희석 농도"),
+    "food-chinese": ("발연점·18L 단가, 춘장 볶음 여부", "기름 회전, 전분 종류"),
+    "food-western": ("건면 100g당 단가, 포마스 vs 엑스트라버진", "개봉 후 냉장·소분 계획"),
 }
 
 KST = timezone(timedelta(hours=9))
@@ -156,8 +191,9 @@ def header(root):
     <a class="brand" href="{root}index.html">사장<em>픽</em><span>{SITE_TAGLINE}</span></a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="{root}index.html#guides">가이드</a>
+      <a href="{root}index.html#food">식자재</a>
       <a href="{root}about.html">운영 안내</a>
-      <a class="nav-cta" href="{root}index.html#guides">장비 비교하기</a>
+      <a class="nav-cta" href="{root}index.html#guides">장비·식자재 비교</a>
     </nav>
   </div>
 </header>"""
@@ -389,21 +425,29 @@ def build_article(guide, root="../"):
 def build_index():
     root = ""
     url = rel("")
-    title = f"{SITE_NAME} — 식당·자영업 장비·비품 실전 비교 가이드"
-    desc = ("돈카츠집 주방에서 쓰는 기준으로 정리한 식당·자영업 장비·비품 비교 가이드. "
-            "테이블 냉장고, 튀김기, 포장 용기, 포스·감열지, 위생 비품, 공기청정기·CCTV까지 "
-            "용량·단가·유지비로 비교합니다.")
+    title = f"{SITE_NAME} — 식당·자영업 장비·비품·식자재 실전 비교 가이드"
+    desc = ("돈카츠집 주방에서 쓰는 기준으로 정리한 식당·자영업 장비·비품과 식자재 비교 가이드. "
+            "테이블 냉장고, 튀김기, 포장 용기, 포스·감열지, 위생 비품, 공기청정기·CCTV에 "
+            "한식·일식·중식·양식 식자재까지 용량·단가·유지비로 비교합니다.")
 
-    chips = "".join(
+    primary_chips = "".join(
         f'<button class="chip" type="button" data-filter="{key}" '
         f'aria-pressed="{"true" if key == "all" else "false"}">{label}</button>'
-        for key, label in CATEGORIES
+        for key, label in PRIMARY_CATS
     )
+    group_chips = []
+    for gkey, glabel, cats in CAT_GROUPS:
+        group_chips.append(f'<span class="chip-label" data-group="{gkey}">{glabel}</span>')
+        for key, label in cats:
+            group_chips.append(
+                f'<button class="chip chip-sub" type="button" data-filter="{key}" '
+                f'data-group="{gkey}" aria-pressed="false">{label}</button>')
+    subchips = "".join(group_chips)
 
     cards = []
     for g in GUIDES:
         img_file, img_alt = GUIDE_IMAGES.get(g["slug"], (None, ""))
-        cards.append(f"""      <article class="card" data-cat="{g["cat_key"]}">
+        cards.append(f"""      <article class="card" data-cats="{guide_group(g)} {g["cat_key"]}">
         {f'<a class="card-thumb" href="guides/{g["slug"]}.html" tabindex="-1" aria-label="{a(g["h1"])} 가이드 열기"><img src="assets/img/{img_file}" alt="" width="{IMG_W}" height="{IMG_H}" loading="lazy" decoding="async"></a>' if img_file else ''}
         <div class="card-top"><span class="tag">{escape(g["cat"])}</span><span>약 {g["minutes"]}분</span></div>
         <h3><a href="guides/{g["slug"]}.html">{escape(g["h1"])}</a></h3>
@@ -445,19 +489,19 @@ def build_index():
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">Restaurant &amp; Small Business Gear</p>
-        <h1>식당 장비, <strong>우리 매장 기준</strong>으로 비교합니다</h1>
-        <p class="lede">주방에서 실제로 쓰는 기준으로 장비와 비품을 정리했습니다. 스펙표의 숫자보다 하루 주문량에 맞는 용량인지, 소모품까지 넣은 3년 비용이 얼마인지, 5년 뒤에도 부품이 있는지를 먼저 봅니다.</p>
+        <h1>식당 장비와 식자재, <strong>우리 매장 기준</strong>으로 비교합니다</h1>
+        <p class="lede">주방에서 실제로 쓰는 기준으로 장비·비품과 식자재를 정리했습니다. 스펙표의 숫자보다 하루 주문량에 맞는 용량인지, 소모품과 식자재까지 넣은 월 비용이 얼마인지, 5년 뒤에도 부품이 있는지를 먼저 봅니다.</p>
         <div class="hero-actions">
-          <a class="btn-primary" href="#guides">가이드 6편 보기</a>
-          <a class="btn-ghost" href="guides/table-fridge.html">냉장고부터 읽기</a>
+          <a class="btn-primary" href="#guides">가이드 10편 보기</a>
+          <a class="btn-ghost" href="#food">식자재부터 읽기</a>
         </div>
       </div>
       <figure class="hero-visual">
         <img src="assets/img/{HERO_IMAGE[0]}" alt="{a(HERO_IMAGE[1])}" width="{IMG_W}" height="{IMG_H}" fetchpriority="high" decoding="async">
       </figure>
       <div class="hero-stats">
-        <div><b>6</b><span>실전 비교 가이드</span></div>
-        <div><b>30+</b><span>스펙·단가 비교 항목</span></div>
+        <div><b>10</b><span>실전 비교 가이드</span></div>
+        <div><b>50+</b><span>스펙·단가 비교 항목</span></div>
         <div><b>100%</b><span>매장 운영 기준</span></div>
       </div>
     </div>
@@ -468,7 +512,7 @@ def build_index():
       <div class="section-head">
         <p class="kicker">How we compare</p>
         <h2>값표가 아니라, 5년 뒤까지 계산합니다</h2>
-        <p>장비는 사는 순간보다 쓰는 동안 돈이 나갑니다. 그래서 모든 가이드를 같은 세 가지 기준으로 정리했습니다.</p>
+        <p>장비는 사는 순간보다 쓰는 동안 돈이 나갑니다. 식자재도 마찬가지로 개봉 후 버리는 양까지가 원가입니다. 그래서 모든 가이드를 같은 세 가지 기준으로 정리했습니다.</p>
       </div>
       <div class="principles">
         <div class="principle">
@@ -479,7 +523,7 @@ def build_index():
         <div class="principle">
           <span class="num">2</span>
           <h3>소모품까지 넣은 단가</h3>
-          <p>본체 값만 보면 판단이 뒤집힙니다. 감열지, 기름, 필터, 용기처럼 매달 나가는 돈을 3년치로 합쳐 비교합니다.</p>
+          <p>본체 값만 보면 판단이 뒤집힙니다. 감열지, 기름, 필터, 용기, 식자재처럼 매달 나가는 돈을 3년치로 합쳐 비교합니다.</p>
         </div>
         <div class="principle">
           <span class="num">3</span>
@@ -494,12 +538,12 @@ def build_index():
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">At a glance</p>
-        <h2>한눈에 보는 6개 장비 선택 기준</h2>
+        <h2>한눈에 보는 10개 선택 기준</h2>
         <p>시간이 없을 때는 이 표만 봐도 어디서 갈리는지 알 수 있습니다. 행을 누르면 해당 가이드로 이동합니다.</p>
       </div>
       <div class="table-wrap quick-table">
         <table>
-          <caption>장비·비품별 결정 기준과 구매 전 확인 사항</caption>
+          <caption>장비·비품·식자재별 결정 기준과 구매 전 확인 사항</caption>
           <thead><tr><th scope="col">장비·비품</th><th scope="col">이걸로 결정됩니다</th><th scope="col">사기 전 확인</th></tr></thead>
           <tbody>{quick_rows}</tbody>
         </table>
@@ -508,15 +552,19 @@ def build_index():
     </div>
   </section>
 
+  <span id="food" class="anchor-target" aria-hidden="true"></span>
   <section class="section" id="guides">
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">Guides</p>
-        <h2>장비·비품 비교 가이드 <b id="guide-count" style="color:var(--accent)">6</b>편</h2>
-        <p>카테고리를 눌러 원하는 항목만 볼 수 있습니다. 각 가이드에는 비교표, 추천 매장 체크리스트, 유지비 팁이 함께 들어 있습니다.</p>
+        <h2>장비·비품·식자재 가이드 <b id="guide-count" style="color:var(--accent)">10</b>편</h2>
+        <p>장비·비품 6편과 한식·일식·중식·양식 식자재 4편입니다. 카테고리를 눌러 원하는 항목만 볼 수 있고, 각 가이드에는 비교표, 체크리스트, 유지비 팁이 함께 들어 있습니다.</p>
       </div>
-      <div class="filters" role="group" aria-label="카테고리 필터">
-        {chips}
+      <div class="filters" role="group" aria-label="대분류 필터">
+        {primary_chips}
+      </div>
+      <div class="filters filters-sub" role="group" aria-label="세부 카테고리 필터">
+        {subchips}
       </div>
       <div class="grid">
 {cards_html}
@@ -528,7 +576,7 @@ def build_index():
     <div class="wrap">
       <div class="section-head">
         <p class="kicker">Before you buy</p>
-        <h2>장비 살 때 가장 많이 하는 실수 3가지</h2>
+        <h2>구매 전에 가장 많이 하는 실수 3가지</h2>
       </div>
       <div class="mistakes">
         <div class="mistake">
