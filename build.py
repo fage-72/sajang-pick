@@ -32,6 +32,34 @@ from content_g2 import GUIDES as G2  # noqa: E402
 GUIDES = G1 + G2
 BY_SLUG = {g["slug"]: g for g in GUIDES}
 
+# 가이드별 대표 이미지: slug -> (파일명, 대체 텍스트)
+# 이미지는 assets/img/ 에 두면 build 시 docs/assets/img/ 로 복사된다.
+GUIDE_IMAGES = {
+    "table-fridge": (
+        "table-fridge.jpg",
+        "스테인리스 업소용 테이블 냉장고가 깨끗한 식당 주방 작업대 아래에 놓인 모습"),
+    "fryer": (
+        "fryer.jpg",
+        "스테인리스 업소용 튀김기와 튀김 바구니가 주방 조리대 위에 놓인 모습"),
+    "packaging": (
+        "packaging.jpg",
+        "식당 포장용 PP 용기와 뚜껑, 종이 봉투가 카운터에 가지런히 준비된 모습"),
+    "pos-receipt": (
+        "pos-receipt.jpg",
+        "식당 카운터의 포스 단말기와 영수증 프린터, 감열지 롤"),
+    "hygiene-supplies": (
+        "hygiene-supplies.jpg",
+        "스테인리스 작업대 위에 정리된 식품용 온도계, 산가 테스트지, 위생 용품"),
+    "air-cctv": (
+        "air-cctv.jpg",
+        "식당 홀에 세워 둔 공기청정기와 천장에 설치된 돔형 CCTV 카메라"),
+}
+HERO_IMAGE = (
+    "hero-kitchen.jpg",
+    "스테인리스 작업대와 팬 조명이 정돈된 식당 오픈 주방")
+IMG_CAPTION = "이미지는 이해를 돕기 위한 연출 컷입니다. 실제 추천 제품과 다를 수 있습니다."
+IMG_W, IMG_H = 1600, 900
+
 CATEGORIES = [
     ("all", "전체"),
     ("cold", "주방 냉장·냉동"),
@@ -79,7 +107,17 @@ def rel(path):
 
 
 # ------------------------------------------------------------------ pieces
-def head(title, desc, url, root, og_type="website", ld=None):
+def head(title, desc, url, root, og_type="website", ld=None, image=None, image_alt=""):
+    og_image = ""
+    if image:
+        img_url = f"{BASE_URL}/assets/img/{image}"
+        og_image = (
+            f'<meta property="og:image" content="{a(img_url)}">\n'
+            f'<meta property="og:image:width" content="{IMG_W}">\n'
+            f'<meta property="og:image:height" content="{IMG_H}">\n'
+            f'<meta property="og:image:alt" content="{a(image_alt)}">\n'
+            f'<meta name="twitter:image" content="{a(img_url)}">\n'
+        )
     ld_block = ""
     if ld:
         ld_block = ('<script type="application/ld+json">'
@@ -104,7 +142,7 @@ def head(title, desc, url, root, og_type="website", ld=None):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{a(title)}">
 <meta name="twitter:description" content="{a(desc)}">
-<meta name="theme-color" content="#14293f">
+{og_image}<meta name="theme-color" content="#14293f">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/style.css?v={ASSET_VER}">
 {ld_block}
@@ -249,6 +287,8 @@ def build_article(guide, root="../"):
     slug = guide["slug"]
     url = rel(f"guides/{slug}.html")
     title = f'{guide["title"]} | {SITE_NAME}'
+    img_file, img_alt = GUIDE_IMAGES[slug]
+    img_url = f"{BASE_URL}/assets/img/{img_file}"
     ld_article = {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -258,6 +298,7 @@ def build_article(guide, root="../"):
         "datePublished": TODAY,
         "dateModified": TODAY,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "image": [img_url],
         "author": {"@type": "Organization", "name": f"{SITE_NAME} 편집팀"},
         "publisher": {"@type": "Organization", "name": SITE_NAME},
         "about": guide["cat"],
@@ -306,6 +347,10 @@ def build_article(guide, root="../"):
         <span>업데이트 {TODAY}</span>
       </div>
 {disclosure_block()}
+      <figure class="article-figure">
+        <img src="{root}assets/img/{img_file}" alt="{a(img_alt)}" width="{IMG_W}" height="{IMG_H}" fetchpriority="high" decoding="async">
+        <figcaption>{IMG_CAPTION}</figcaption>
+      </figure>
       <div class="keybox">
         <h2>먼저 결론부터</h2>
         <ol>{key_items}</ol>
@@ -333,7 +378,8 @@ def build_article(guide, root="../"):
 {footer(root)}
 </body>
 </html>"""
-    return head(title, guide["meta_desc"], url, root, "article", ld) + body
+    return head(title, guide["meta_desc"], url, root, "article", ld,
+                image=img_file, image_alt=img_alt) + body
 
 
 def build_index():
@@ -352,7 +398,9 @@ def build_index():
 
     cards = []
     for g in GUIDES:
+        img_file, img_alt = GUIDE_IMAGES[g["slug"]]
         cards.append(f"""      <article class="card" data-cat="{g["cat_key"]}">
+        <a class="card-thumb" href="guides/{g["slug"]}.html" tabindex="-1" aria-label="{a(g["h1"])} 가이드 열기"><img src="assets/img/{img_file}" alt="" width="{IMG_W}" height="{IMG_H}" loading="lazy" decoding="async"></a>
         <div class="card-top"><span class="tag">{escape(g["cat"])}</span><span>약 {g["minutes"]}분</span></div>
         <h3><a href="guides/{g["slug"]}.html">{escape(g["h1"])}</a></h3>
         <p>{escape(g["summary"])}</p>
@@ -390,14 +438,19 @@ def build_index():
     body = f"""{header(root)}
 <main>
   <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow">Restaurant &amp; Small Business Gear</p>
-      <h1>식당 장비, <strong>우리 매장 기준</strong>으로 비교합니다</h1>
-      <p class="lede">주방에서 실제로 쓰는 기준으로 장비와 비품을 정리했습니다. 스펙표의 숫자보다 하루 주문량에 맞는 용량인지, 소모품까지 넣은 3년 비용이 얼마인지, 5년 뒤에도 부품이 있는지를 먼저 봅니다.</p>
-      <div class="hero-actions">
-        <a class="btn-primary" href="#guides">가이드 6편 보기</a>
-        <a class="btn-ghost" href="guides/table-fridge.html">냉장고부터 읽기</a>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Restaurant &amp; Small Business Gear</p>
+        <h1>식당 장비, <strong>우리 매장 기준</strong>으로 비교합니다</h1>
+        <p class="lede">주방에서 실제로 쓰는 기준으로 장비와 비품을 정리했습니다. 스펙표의 숫자보다 하루 주문량에 맞는 용량인지, 소모품까지 넣은 3년 비용이 얼마인지, 5년 뒤에도 부품이 있는지를 먼저 봅니다.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#guides">가이드 6편 보기</a>
+          <a class="btn-ghost" href="guides/table-fridge.html">냉장고부터 읽기</a>
+        </div>
       </div>
+      <figure class="hero-visual">
+        <img src="assets/img/{HERO_IMAGE[0]}" alt="{a(HERO_IMAGE[1])}" width="{IMG_W}" height="{IMG_H}" fetchpriority="high" decoding="async">
+      </figure>
       <div class="hero-stats">
         <div><b>6</b><span>실전 비교 가이드</span></div>
         <div><b>30+</b><span>스펙·단가 비교 항목</span></div>
@@ -497,7 +550,8 @@ def build_index():
 <script src="assets/app.js?v={ASSET_VER}" defer></script>
 </body>
 </html>"""
-    return head(title, desc, url, root, "website", ld) + body
+    return head(title, desc, url, root, "website", ld,
+                image=HERO_IMAGE[0], image_alt=HERO_IMAGE[1]) + body
 
 
 def build_about():
@@ -598,6 +652,12 @@ def main():
     for name in ("style.css", "app.js"):
         shutil.copy2(ASSETS_SRC / name, DOCS / "assets" / name)
     (DOCS / "assets" / "favicon.svg").write_text(FAVICON, encoding="utf-8")
+
+    img_src = ASSETS_SRC / "img"
+    img_dst = DOCS / "assets" / "img"
+    img_dst.mkdir()
+    for f in sorted(img_src.glob("*.jpg")):
+        shutil.copy2(f, img_dst / f.name)
 
     (DOCS / "index.html").write_text(build_index(), encoding="utf-8")
     (DOCS / "about.html").write_text(build_about(), encoding="utf-8")
