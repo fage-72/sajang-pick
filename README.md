@@ -1,0 +1,52 @@
+# 사장픽 (sajang-pick)
+
+식당·자영업 매장의 장비와 비품을 비교하는 정보 사이트입니다.
+정적 HTML로 만들고 GitHub Pages로 배포합니다.
+
+- 공개 주소: https://fage-72.github.io/sajang-pick/
+- 콘텐츠: 비교 가이드 6편 (냉장·냉동 / 튀김기 / 포장·배달 / POS·소모품 / 위생·소독 / 환경·안전)
+
+## 구조
+
+```
+build.py            정적 사이트 생성기
+content_g1.py        가이드 1~3 (데이터)
+content_g2.py        가이드 4~6 (데이터)
+links.json          쿠팡 파트너스 링크 설정 (여기만 고치면 됨)
+assets/             style.css, app.js
+docs/               빌드 결과물 (GitHub Pages 배포 경로)
+```
+
+## 빌드
+
+```bash
+python3 build.py
+```
+
+`docs/` 가 통째로 다시 생성됩니다. 커밋 후 push 하면 GitHub Pages에 반영됩니다(보통 1~2분).
+
+## 쿠팡 파트너스 링크 교체 방법
+
+1. `links.json` 을 연다.
+2. 각 가이드의 `items` 배열에서 바꾸려는 항목을 찾는다.
+3. `"url"` 이 `""` 이면 `search_base` + 검색어로 만든 **쿠팡 검색 링크**가 자동으로 들어갑니다.
+4. 파트너스 승인 후에는 해당 항목의 `"url"` 에 추적 링크를 넣는다.
+   ```json
+   {"label": "900폭 테이블냉장고", "note": "1~2인 매장", "query": "업소용 테이블냉장고 900",
+    "url": "https://link.coupang.com/a/XXXXXXXX"}
+   ```
+5. `python3 build.py` → 커밋 → push.
+
+모든 CTA 버튼에는 `rel="sponsored noopener noreferrer"` 와 `target="_blank"` 가 붙고,
+글 상단·CTA 하단·푸터에 대가성 문구가 들어갑니다. 문구는 `build.py` 의 `DISCLOSURE` 상수 한 곳에서 관리합니다.
+
+## 가이드 추가하기
+
+`content_g1.py` 또는 `content_g2.py` 의 `GUIDES` 리스트에 항목을 추가하고,
+`links.json` 의 `guides` 에 같은 `slug` 를 넣은 뒤 `python3 build.py` 를 실행합니다.
+홈 카드, sitemap, 관련 가이드 링크가 자동으로 갱신됩니다.
+
+## 배포 설정
+
+GitHub Pages 소스: `main` 브랜치 / `docs` 폴더.
+`docs/.nojekyll` 이 있어 Jekyll 처리를 건너뜁니다.

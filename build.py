@@ -1,0 +1,578 @@
+# -*- coding: utf-8 -*-
+"""사장픽 정적 사이트 생성기.
+
+사용법:
+    python3 build.py
+
+- content_g1.py / content_g2.py 의 GUIDES 를 읽어 docs/ 에 HTML 을 만든다.
+- 쿠팡 파트너스 링크는 links.json 한 곳에서 관리한다.
+"""
+import json
+import shutil
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+from html import escape
+from pathlib import Path
+
+BASE_URL = "https://fage-72.github.io/sajang-pick"
+SITE_NAME = "사장픽"
+SITE_TAGLINE = "식당·자영업 장비·비품 실전 비교"
+DISCLOSURE = ("이 게시물은 쿠팡 파트너스 활동의 일환으로, "
+              "이에 따른 일정액의 수수료를 제공받을 수 있습니다.")
+
+ROOT_DIR = Path(__file__).resolve().parent
+DOCS = ROOT_DIR / "docs"
+ASSETS_SRC = ROOT_DIR / "assets"
+
+from content_g1 import GUIDES as G1  # noqa: E402
+from content_g2 import GUIDES as G2  # noqa: E402
+
+GUIDES = G1 + G2
+BY_SLUG = {g["slug"]: g for g in GUIDES}
+
+CATEGORIES = [
+    ("all", "전체"),
+    ("cold", "주방 냉장·냉동"),
+    ("cooking", "조리·튀김"),
+    ("packing", "포장·배달"),
+    ("pos", "POS·소모품"),
+    ("hygiene", "위생·소독"),
+    ("env", "환경·안전"),
+]
+
+LINKS = json.loads((ROOT_DIR / "links.json").read_text(encoding="utf-8"))
+
+KST = timezone(timedelta(hours=9))
+TODAY = datetime.now(KST).date().isoformat()
+
+
+# ------------------------------------------------------------------ utils
+def a(text):
+    """attribute 용 escape"""
+    return escape(str(text), quote=True)
+
+
+def cta_href(item):
+    if item.get("url"):
+        return item["url"]
+    return LINKS["search_base"] + urllib.parse.quote(item["query"])
+
+
+def rel(path):
+    return f"{BASE_URL}/{path}" if path else f"{BASE_URL}/"
+
+
+# ------------------------------------------------------------------ pieces
+def head(title, desc, url, root, og_type="website", ld=None):
+    ld_block = ""
+    if ld:
+        ld_block = ('<script type="application/ld+json">'
+                    + json.dumps(ld, ensure_ascii=False, separators=(",", ":"))
+                    + "</script>")
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)}</title>
+<meta name="description" content="{a(desc)}">
+<link rel="canonical" href="{a(url)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="{SITE_NAME} 편집팀">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:title" content="{a(title)}">
+<meta property="og:description" content="{a(desc)}">
+<meta property="og:url" content="{a(url)}">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{a(title)}">
+<meta name="twitter:description" content="{a(desc)}">
+<meta name="theme-color" content="#14293f">
+<link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{root}assets/style.css">
+{ld_block}
+</head>
+<body>"""
+
+
+def header(root):
+    return f"""<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{root}index.html">사장<em>픽</em><span>{SITE_TAGLINE}</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="{root}index.html#guides">가이드</a>
+      <a href="{root}about.html">운영 안내</a>
+      <a class="nav-cta" href="{root}index.html#guides">장비 비교하기</a>
+    </nav>
+  </div>
+</header>"""
+
+
+def footer(root):
+    guide_links = "\n".join(
+        f'        <a href="{root}guides/{g["slug"]}.html">{escape(g["cat"])}</a>'
+        for g in GUIDES
+    )
+    return f"""<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <b>사장<em>픽</em></b>
+        <p>식당과 자영업 매장에서 실제로 쓰는 기준으로 장비·비품을 비교합니다. 스펙표의 숫자보다 매장 규모에 맞는지, 5년 뒤에도 부품이 있는지를 먼저 봅니다.</p>
+      </div>
+      <nav class="footer-nav" aria-label="가이드 목록">
+{guide_links}
+        <a href="{root}about.html">운영 안내</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>{DISCLOSURE}</p>
+      <p>가격·사양·제도는 각 판매처와 기관의 공지 기준이며, 게시 시점 이후 달라질 수 있습니다. 구매 결정 전 판매 페이지의 최신 정보를 확인하세요. 본 사이트의 콘텐츠는 정보 제공을 목적으로 하며, 제품 사용 중 발생한 문제에 대한 책임은 판매처의 보증 조건을 따릅니다.</p>
+      <p class="copyright">© {datetime.now(KST).year} {SITE_NAME}. All rights reserved.</p>
+    </div>
+  </div>
+</footer>"""
+
+
+def disclosure_block(compact=False):
+    if compact:
+        return f"""  <div class="disclosure">
+    <span class="ico">i</span>
+    <p><b>광고 고지</b> — {DISCLOSURE}</p>
+  </div>"""
+    return f"""  <div class="disclosure">
+    <span class="ico">i</span>
+    <p><b>이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</b><br>제품 선정과 평가 기준은 판매 수수료와 무관하게 작성했습니다. 가격·재고는 시점에 따라 달라질 수 있습니다.</p>
+  </div>"""
+
+
+def render_table(t):
+    head_cells = "".join(f"<th scope=\"col\">{c}</th>" for c in t["head"])
+    rows = []
+    for row in t["rows"]:
+        cells = "".join(f"<td>{c}</td>" for c in row)
+        rows.append(f"<tr>{cells}</tr>")
+    caption = f"<caption>{t['caption']}</caption>" if t.get("caption") else ""
+    return (f'<div class="table-wrap"><table>{caption}'
+            f'<thead><tr>{head_cells}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+            f'<p class="table-hint">표는 좌우로 넘겨서 볼 수 있습니다.</p>')
+
+
+def render_blocks(blocks):
+    out = []
+    for kind, body in blocks:
+        if kind == "p":
+            out.append(f"<p>{body}</p>")
+        elif kind == "ul":
+            items = "".join(f"<li>{i}</li>" for i in body)
+            out.append(f"<ul>{items}</ul>")
+        elif kind == "ol":
+            items = "".join(f"<li>{i}</li>" for i in body)
+            out.append(f"<ol>{items}</ol>")
+        elif kind == "note":
+            out.append(f'<div class="callout">{body}</div>')
+        elif kind == "table":
+            out.append(render_table(body))
+        elif kind == "checklist":
+            items = "".join(f"<li>{i}</li>" for i in body["items"])
+            out.append(f'<div class="checklist"><h3>{body["title"]}</h3><ul>{items}</ul></div>')
+        else:
+            raise ValueError(f"unknown block: {kind}")
+    return "\n".join(out)
+
+
+def render_cta(slug, root):
+    cfg = LINKS["guides"][slug]
+    items = []
+    for item in cfg["items"]:
+        items.append(
+            f'<a class="cta-btn" href="{a(cta_href(item))}" target="_blank" '
+            f'rel="sponsored noopener noreferrer">'
+            f'<span class="txt"><b>{escape(item["label"])}</b>'
+            f'<span>{escape(item["note"])}</span></span>'
+            f'<span class="arrow" aria-hidden="true">→</span>'
+            f'<span class="sr-only">(새 창에서 쿠팡 열림)</span></a>'
+        )
+    return f"""<section class="cta" id="prices" aria-labelledby="cta-heading">
+  <p class="cta-kicker">Coupang Partners</p>
+  <h2 id="cta-heading">{escape(cfg["heading"])}</h2>
+  <p>아래 링크는 쿠팡 파트너스 링크입니다. 판매가·재고·배송 조건은 링크를 연 시점의 쿠팡 화면이 기준입니다.</p>
+  <div class="cta-list">
+    {"".join(items)}
+  </div>
+  <p class="cta-note">{DISCLOSURE}</p>
+</section>"""
+
+
+def render_faq(faq):
+    rows = []
+    for q, ans in faq:
+        rows.append(
+            f'<details><summary>{escape(q)}</summary><p>{ans}</p></details>'
+        )
+    return ('<section class="faq" aria-labelledby="faq-heading">'
+            '<h2 id="faq-heading">자주 묻는 질문</h2>'
+            + "".join(rows) + "</section>")
+
+
+def render_related(guide, root):
+    cards = []
+    for slug in guide["related"]:
+        g = BY_SLUG[slug]
+        cards.append(f'<a href="{root}guides/{g["slug"]}.html">{escape(g["cat"])}'
+                     f'<span>{escape(g["h1"])}</span></a>')
+    return f"""<section class="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">함께 보면 좋은 가이드</h2>
+  <div class="related-grid">{"".join(cards)}</div>
+</section>"""
+
+
+# ------------------------------------------------------------------ pages
+def build_article(guide, root="../"):
+    slug = guide["slug"]
+    url = rel(f"guides/{slug}.html")
+    title = f'{guide["title"]} | {SITE_NAME}'
+    ld_article = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": guide["h1"],
+        "description": guide["meta_desc"],
+        "inLanguage": "ko-KR",
+        "datePublished": TODAY,
+        "dateModified": TODAY,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "author": {"@type": "Organization", "name": f"{SITE_NAME} 편집팀"},
+        "publisher": {"@type": "Organization", "name": SITE_NAME},
+        "about": guide["cat"],
+    }
+    ld_crumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": rel("")},
+            {"@type": "ListItem", "position": 2, "name": guide["cat"]},
+            {"@type": "ListItem", "position": 3, "name": guide["h1"], "item": url},
+        ],
+    }
+    ld_faq = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q,
+             "acceptedAnswer": {"@type": "Answer", "text": ans}}
+            for q, ans in guide["faq"]
+        ],
+    }
+    ld = [ld_article, ld_crumb, ld_faq]
+
+    key_items = "".join(f"<li>{t}</li>" for t in guide["conclusion"])
+    sections = []
+    for sec in guide["sections"]:
+        sections.append(f'<h2 id="{sec["id"]}">{escape(sec["h2"])}</h2>')
+        sections.append(render_blocks(sec["blocks"]))
+    cost_items = "".join(f"<li>{t}</li>" for t in guide["cost_tips"])
+
+    body = f"""{header(root)}
+<main>
+  <article class="article">
+    <div class="wrap article-head">
+      <nav class="crumbs" aria-label="위치">
+        <a href="{root}index.html">홈</a><span class="sep">/</span>
+        <a href="{root}index.html#guides">{escape(guide["cat"])}</a><span class="sep">/</span>
+        <span>{escape(guide["h1"])}</span>
+      </nav>
+      <h1>{escape(guide["h1"])}</h1>
+      <p class="sub">{escape(guide["sub"])}</p>
+      <div class="article-meta">
+        <span>{escape(guide["cat"])}</span>
+        <span>읽는 시간 약 {guide["minutes"]}분</span>
+        <span>업데이트 {TODAY}</span>
+      </div>
+{disclosure_block()}
+      <div class="keybox">
+        <h2>먼저 결론부터</h2>
+        <ol>{key_items}</ol>
+      </div>
+    </div>
+
+    <div class="wrap article-body">
+      <div class="prose">
+        {"".join(sections)}
+      </div>
+
+      <section class="costs" aria-labelledby="cost-heading">
+        <h2 id="cost-heading"><span>₩</span> {escape(guide["cost_title"])}</h2>
+        <ul>{cost_items}</ul>
+      </section>
+
+      {render_cta(slug, root)}
+
+      {render_faq(guide["faq"])}
+
+      {render_related(guide, root)}
+    </div>
+  </article>
+</main>
+{footer(root)}
+</body>
+</html>"""
+    return head(title, guide["meta_desc"], url, root, "article", ld) + body
+
+
+def build_index():
+    root = ""
+    url = rel("")
+    title = f"{SITE_NAME} — 식당·자영업 장비·비품 실전 비교 가이드"
+    desc = ("돈카츠집 주방에서 쓰는 기준으로 정리한 식당·자영업 장비·비품 비교 가이드. "
+            "테이블 냉장고, 튀김기, 포장 용기, 포스·감열지, 위생 비품, 공기청정기·CCTV까지 "
+            "용량·단가·유지비로 비교합니다.")
+
+    chips = "".join(
+        f'<button class="chip" type="button" data-filter="{key}" '
+        f'aria-pressed="{"true" if key == "all" else "false"}">{label}</button>'
+        for key, label in CATEGORIES
+    )
+
+    cards = []
+    for g in GUIDES:
+        cards.append(f"""      <article class="card" data-cat="{g["cat_key"]}">
+        <div class="card-top"><span class="tag">{escape(g["cat"])}</span><span>약 {g["minutes"]}분</span></div>
+        <h3><a href="guides/{g["slug"]}.html">{escape(g["h1"])}</a></h3>
+        <p>{escape(g["summary"])}</p>
+        <div class="card-foot"><span>{escape(g["sub"])}</span><span class="go">읽기</span></div>
+      </article>""")
+    cards_html = "\n".join(cards)
+
+    ld = [
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": SITE_NAME,
+            "alternateName": "SajangPick",
+            "url": rel(""),
+            "description": desc,
+            "inLanguage": "ko-KR",
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "url": rel(f"guides/{g['slug']}.html"),
+                 "name": g["h1"]}
+                for i, g in enumerate(GUIDES)
+            ],
+        },
+    ]
+
+    body = f"""{header(root)}
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Restaurant &amp; Small Business Gear</p>
+      <h1>식당 장비, <strong>우리 매장 기준</strong>으로 비교합니다</h1>
+      <p class="lede">주방에서 실제로 쓰는 기준으로 장비와 비품을 정리했습니다. 스펙표의 숫자보다 하루 주문량에 맞는 용량인지, 소모품까지 넣은 3년 비용이 얼마인지, 5년 뒤에도 부품이 있는지를 먼저 봅니다.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#guides">가이드 6편 보기</a>
+        <a class="btn-ghost" href="guides/table-fridge.html">냉장고부터 읽기</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>6</b><span>실전 비교 가이드</span></div>
+        <div><b>30+</b><span>스펙·단가 비교 항목</span></div>
+        <div><b>100%</b><span>매장 운영 기준</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">How we compare</p>
+        <h2>값표가 아니라, 5년 뒤까지 계산합니다</h2>
+        <p>장비는 사는 순간보다 쓰는 동안 돈이 나갑니다. 그래서 모든 가이드를 같은 세 가지 기준으로 정리했습니다.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <span class="num">1</span>
+          <h3>매장 규모로 역산</h3>
+          <p>하루 주문량과 피크 시간에서 필요 용량·화력을 계산합니다. 카탈로그의 최대치가 아니라 우리 매장의 평균과 피크가 기준입니다.</p>
+        </div>
+        <div class="principle">
+          <span class="num">2</span>
+          <h3>소모품까지 넣은 단가</h3>
+          <p>본체 값만 보면 판단이 뒤집힙니다. 감열지, 기름, 필터, 용기처럼 매달 나가는 돈을 3년치로 합쳐 비교합니다.</p>
+        </div>
+        <div class="principle">
+          <span class="num">3</span>
+          <h3>5년 뒤 부품</h3>
+          <p>패킹·힌지·팬모터·필터를 단품으로 살 수 있는지 확인합니다. 부품이 없으면 고장이 곧 폐기입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guides">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Guides</p>
+        <h2>장비·비품 비교 가이드 <b id="guide-count" style="color:var(--accent)">6</b>편</h2>
+        <p>카테고리를 눌러 원하는 항목만 볼 수 있습니다. 각 가이드에는 비교표, 추천 매장 체크리스트, 유지비 팁이 함께 들어 있습니다.</p>
+      </div>
+      <div class="filters" role="group" aria-label="카테고리 필터">
+        {chips}
+      </div>
+      <div class="grid">
+{cards_html}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Before you buy</p>
+        <h2>장비 살 때 가장 많이 하는 실수 3가지</h2>
+      </div>
+      <div class="mistakes">
+        <div class="mistake">
+          <p class="bad">실수 1</p>
+          <h3>본체 값만 비교하고 유지비를 빼먹는다</h3>
+          <p>영수증 프린터 10만 원 차이는 3년치 감열지 값에서 금방 뒤집힙니다. 튀김기도 기름값과 여과 습관이 총비용을 결정합니다.</p>
+        </div>
+        <div class="mistake">
+          <p class="bad">실수 2</p>
+          <h3>카탈로그 용량을 그대로 믿는다</h3>
+          <p>총용량은 선반과 벽 두께를 포함한 값입니다. 실제로 넣을 수 있는 양은 10~20% 적고, 반입 경로를 안 재면 반품 운송비가 붙습니다.</p>
+        </div>
+        <div class="mistake">
+          <p class="bad">실수 3</p>
+          <h3>부품이 없는 기기를 산다</h3>
+          <p>도어 패킹 하나, 필터 하나가 없어서 멀쩡한 기기를 버리는 경우가 많습니다. 구매 전에 단품 가격을 물어보면 답이 나옵니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{footer(root)}
+<script src="assets/app.js" defer></script>
+</body>
+</html>"""
+    return head(title, desc, url, root, "website", ld) + body
+
+
+def build_about():
+    root = ""
+    url = rel("about.html")
+    title = f"운영 안내 | {SITE_NAME}"
+    desc = ("사장픽의 편집 기준과 광고·제휴 고지, 개인정보 처리 방침을 안내합니다. "
+            "쿠팡 파트너스 수수료는 콘텐츠의 제품 선정과 평가에 영향을 주지 않습니다.")
+    body = f"""{header(root)}
+<main>
+  <div class="wrap">
+    <div class="page">
+      <h1>운영 안내</h1>
+      <p>사장픽은 식당과 자영업 매장에서 쓰는 장비·비품을 비교하는 정보 사이트입니다. 매장을 운영하며 부딪힌 선택 기준을 중심으로, 구매 전에 확인해야 할 것을 정리합니다.</p>
+
+      <h2>편집 기준</h2>
+      <ul>
+        <li>매장 규모와 주문량에서 필요한 용량·성능을 역산해 제시합니다.</li>
+        <li>본체 가격뿐 아니라 소모품·유지비를 포함한 비용을 함께 계산합니다.</li>
+        <li>부품 수급과 AS 가능성을 구매 판단의 기준으로 포함합니다.</li>
+        <li>제도·기준은 공공기관 공지와 판매처 표기를 근거로 하며, 개정 시 반영합니다.</li>
+        <li>확인되지 않은 수치는 추정임을 밝히고, 단정하지 않습니다.</li>
+      </ul>
+
+      <h2>광고·제휴 고지</h2>
+      <p>이 사이트의 일부 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다. 링크를 통해 구매하셔도 구매 가격은 동일합니다.</p>
+      <p>수수료는 어떤 제품을 다루고 어떻게 평가하는지에 영향을 주지 않습니다. 제품을 소개하지 않는 편이 더 정확한 경우에는 소개하지 않습니다.</p>
+
+      <h2>가격과 사양</h2>
+      <p>가격, 재고, 사양, 배송 조건은 판매처와 시점에 따라 달라집니다. 본문에 적은 예산 범위는 작성 시점의 일반적인 시세를 바탕으로 한 어림값이며, 실제 결제 금액은 링크를 연 판매 페이지가 기준입니다.</p>
+
+      <h2>개인정보</h2>
+      <p>이 사이트는 회원가입, 댓글, 문의 폼을 운영하지 않으며 방문자의 개인정보를 직접 수집·저장하지 않습니다. 쿠팡 파트너스 링크를 통해 이동한 뒤의 쿠키와 개인정보 처리에는 쿠팡의 정책이 적용됩니다. 호스팅 사업자(GitHub Pages)가 접속 기록을 처리할 수 있습니다.</p>
+
+      <h2>면책</h2>
+      <p>본 사이트의 내용은 정보 제공을 목적으로 하며, 특정 제품의 구매를 권유하거나 성능을 보증하지 않습니다. 제품 사용 중 발생한 문제는 판매처의 보증 조건과 제조사의 안내를 따릅니다. 안전·위생 관련 제도는 관할 기관의 최신 공지를 함께 확인하세요.</p>
+
+      <div class="box">
+        <strong>사이트 운영</strong><br>
+        사장픽은 정적 사이트로 운영되며, 호스팅은 GitHub Pages를 사용합니다. 별도의 문의 창구를 두지 않으므로, 내용 정정이 필요한 경우 사이트 저장소를 통해 반영합니다.
+      </div>
+    </div>
+  </div>
+</main>
+{footer(root)}
+</body>
+</html>"""
+    return head(title, desc, url, root, "website", None) + body
+
+
+def build_404():
+    root = "/sajang-pick/"
+    return f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이지를 찾을 수 없습니다 | {SITE_NAME}</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/sajang-pick/assets/style.css">
+</head><body>
+{header(root)}
+<main><div class="wrap"><div class="page">
+  <h1>페이지를 찾을 수 없습니다</h1>
+  <p>주소가 바뀌었거나 없는 페이지입니다. 아래에서 가이드를 다시 골라 주세요.</p>
+  <p><a class="btn-primary" style="margin-top:20px;background:#e8590c;color:#fff" href="{root}index.html">홈으로</a></p>
+</div></div></main>
+{footer(root)}
+</body></html>"""
+
+
+def build_sitemap():
+    urls = [("", "1.0"), ("about.html", "0.5")] + [(f"guides/{g['slug']}.html", "0.9") for g in GUIDES]
+    items = "".join(
+        f"  <url><loc>{a(rel(path))}</loc><lastmod>{TODAY}</lastmod>"
+        f"<changefreq>{'yearly' if path == 'about.html' else 'weekly'}</changefreq>"
+        f"<priority>{p}</priority></url>\n"
+        for path, p in urls
+    )
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + items + "</urlset>\n")
+
+
+FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="14" fill="#14293f"/>
+<path d="M20 18v12a6 6 0 0 0 6 6v10" fill="none" stroke="#ff8a4c" stroke-width="4" stroke-linecap="round"/>
+<path d="M17 18v8M23 18v8" fill="none" stroke="#ff8a4c" stroke-width="3" stroke-linecap="round"/>
+<path d="M43 18c-3 4-3 10 0 13v15" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>
+"""
+
+
+def main():
+    if DOCS.exists():
+        shutil.rmtree(DOCS)
+    (DOCS / "assets").mkdir(parents=True)
+    (DOCS / "guides").mkdir()
+
+    for name in ("style.css", "app.js"):
+        shutil.copy2(ASSETS_SRC / name, DOCS / "assets" / name)
+    (DOCS / "assets" / "favicon.svg").write_text(FAVICON, encoding="utf-8")
+
+    (DOCS / "index.html").write_text(build_index(), encoding="utf-8")
+    (DOCS / "about.html").write_text(build_about(), encoding="utf-8")
+    (DOCS / "404.html").write_text(build_404(), encoding="utf-8")
+    for g in GUIDES:
+        (DOCS / "guides" / f"{g['slug']}.html").write_text(build_article(g), encoding="utf-8")
+
+    (DOCS / "sitemap.xml").write_text(build_sitemap(), encoding="utf-8")
+    (DOCS / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n", encoding="utf-8")
+    (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+
+    total = len(GUIDES)
+    print(f"built {total} guides + index/about/404 + sitemap/robots -> {DOCS}")
+
+
+if __name__ == "__main__":
+    main()

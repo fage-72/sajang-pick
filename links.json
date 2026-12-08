@@ -1,0 +1,54 @@
+{
+  "_readme": "쿠팡 파트너스 추적 링크를 바꾸는 곳은 이 파일 하나입니다. 각 항목의 url 이 비어 있으면 build.py 가 search_base + 검색어로 쿠팡 검색 주소를 만듭니다. 파트너스 승인 뒤에는 내 파트너스 링크(https://link.coupang.com/a/XXXX)를 해당 항목의 url 에 넣고 'python3 build.py' 를 다시 실행하면 사이트 전체에 반영됩니다.",
+  "search_base": "https://www.coupang.com/np/search?q=",
+  "guides": {
+    "table-fridge": {
+      "heading": "테이블 냉장고·냉동고 가격과 후기 확인",
+      "items": [
+        {"label": "900폭 테이블냉장고", "note": "1~2인 매장, 반찬·소스 보조용", "query": "업소용 테이블냉장고 900", "url": ""},
+        {"label": "1200·1500폭 테이블냉장고", "note": "3~5인 주방 표준 사이즈", "query": "업소용 테이블냉장고 1200", "url": ""},
+        {"label": "테이블형 냉동고", "note": "성에가 적은 간냉식 위주", "query": "업소용 테이블냉동고", "url": ""}
+      ]
+    },
+    "fryer": {
+      "heading": "튀김기·기름 관리용품 가격 확인",
+      "items": [
+        {"label": "가스식 2탱크 튀김기", "note": "돈카츠·치킨 메뉴 분리 조리", "query": "업소용 가스 튀김기 2구", "url": ""},
+        {"label": "220V 전기식 튀김기", "note": "소규모 매장, 6~8L", "query": "업소용 전기 튀김기", "url": ""},
+        {"label": "기름 여과기·여과지", "note": "기름 교체 주기 1.5배", "query": "업소용 기름 여과기", "url": ""}
+      ]
+    },
+    "packaging": {
+      "heading": "포장 용기·실링 소모품 가격 확인",
+      "items": [
+        {"label": "PP 국물용기 1000ml", "note": "뚜껑 포함 여부 확인", "query": "PP 국물용기 1000ml", "url": ""},
+        {"label": "반찬·소스 용기 500ml", "note": "밑반찬·소스·김치", "query": "일회용 반찬용기 500ml", "url": ""},
+        {"label": "실링필름·실링기", "note": "용기 재질(PP/PET)에 맞춰 선택", "query": "실링필름 95mm", "url": ""}
+      ]
+    },
+    "pos-receipt": {
+      "heading": "감열지·영수증 프린터 가격 확인",
+      "items": [
+        {"label": "80mm 감열지", "note": "카운터 POS용, 80m", "query": "감열지 80mm 80m", "url": ""},
+        {"label": "57mm 감열지", "note": "배달 주문서·휴대용", "query": "감열지 57mm 30m", "url": ""},
+        {"label": "80mm 영수증 프린터", "note": "자동커터·속도 확인", "query": "영수증프린터 80mm", "url": ""}
+      ]
+    },
+    "hygiene-supplies": {
+      "heading": "위생 점검 비품 가격 확인",
+      "items": [
+        {"label": "산가 측정키트", "note": "기본분야 필수, 3.0 이하 관리", "query": "산가측정키트", "url": ""},
+        {"label": "업소용 디지털 온도계", "note": "탐침형·냉장고용", "query": "업소용 디지털 온도계", "url": ""},
+        {"label": "배수 트렌치 덮개", "note": "스테인리스 그레이팅", "query": "트렌치 덮개 스테인리스", "url": ""}
+      ]
+    },
+    "air-cctv": {
+      "heading": "공기청정기·제습기·CCTV 가격 확인",
+      "items": [
+        {"label": "탈취 필터 공기청정기", "note": "활성탄 용량 확인", "query": "업소용 공기청정기 탈취", "url": ""},
+        {"label": "제습기 20L 이상", "note": "연속배수 호스 포함", "query": "제습기 20L", "url": ""},
+        {"label": "CCTV 4채널 세트", "note": "실내용, 저장 용량 확인", "query": "CCTV 4채널 세트", "url": ""}
+      ]
+    }
+  }
+}
