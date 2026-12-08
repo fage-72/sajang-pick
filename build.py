@@ -8,6 +8,7 @@
 - 쿠팡 파트너스 링크는 links.json 한 곳에서 관리한다.
 """
 import json
+import hashlib
 import shutil
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -41,6 +42,10 @@ CATEGORIES = [
 ]
 
 LINKS = json.loads((ROOT_DIR / "links.json").read_text(encoding="utf-8"))
+
+# 정적 자산 캐시 버전: css/js 내용이 바뀌면 자동으로 바뀐다.
+_asset_src = b"".join((ASSETS_SRC / n).read_bytes() for n in ("style.css", "app.js"))
+ASSET_VER = hashlib.md5(_asset_src).hexdigest()[:8]
 
 # 홈 '한눈에 보기' 표: slug -> (결정 기준, 사기 전 확인)
 QUICK = {
@@ -100,7 +105,7 @@ def head(title, desc, url, root, og_type="website", ld=None):
 <meta name="twitter:description" content="{a(desc)}">
 <meta name="theme-color" content="#14293f">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{root}assets/style.css?v={TODAY}">
+<link rel="stylesheet" href="{root}assets/style.css?v={ASSET_VER}">
 {ld_block}
 </head>
 <body>"""
@@ -488,7 +493,7 @@ def build_index():
   </section>
 </main>
 {footer(root)}
-<script src="assets/app.js?v={TODAY}" defer></script>
+<script src="assets/app.js?v={ASSET_VER}" defer></script>
 </body>
 </html>"""
     return head(title, desc, url, root, "website", ld) + body
