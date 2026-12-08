@@ -100,7 +100,7 @@ def head(title, desc, url, root, og_type="website", ld=None):
 <meta name="twitter:description" content="{a(desc)}">
 <meta name="theme-color" content="#14293f">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{root}assets/style.css">
+<link rel="stylesheet" href="{root}assets/style.css?v={TODAY}">
 {ld_block}
 </head>
 <body>"""
@@ -488,7 +488,7 @@ def build_index():
   </section>
 </main>
 {footer(root)}
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v={TODAY}" defer></script>
 </body>
 </html>"""
     return head(title, desc, url, root, "website", ld) + body
