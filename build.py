@@ -231,7 +231,7 @@ def footer(root):
 </footer>"""
 
 
-def banner_franchise(compact=False):
+def banner_franchise(compact=False, inline=False):
     """돈 프리미어 전수창업 안내 배너.
 
     쿠팡 파트너스 CTA 와 섞이지 않도록 '파트너 안내 · AD' 배지를 달고,
@@ -250,7 +250,7 @@ def banner_franchise(compact=False):
     <li>주방 동선·메뉴 구성·재료 발주까지 운영 노하우</li>
     <li>매출·원가·인건비 실전 손익 구조 공개</li>
   </ul>"""
-    return f"""<section class="promo promo-franchise{' promo-compact' if compact else ''}" aria-label="돈 프리미어 전수창업 안내 (파트너 안내)">
+    return f"""<section class="promo promo-franchise{' promo-compact' if compact else ''}{' promo-inline' if inline else ''}" aria-label="돈 프리미어 전수창업 안내 (파트너 안내)">
   <p class="promo-badge">파트너 안내 · AD</p>
   <h2>{'수제 돈카츠 주방, 그대로 넘겨드립니다' if compact else '수제 돈카츠, 그 주방을 그대로 넘겨드립니다'}</h2>
   <p class="promo-lede">{lede}</p>{points}
@@ -460,7 +460,7 @@ def build_article(guide, root="../"):
         {prose_first}
       </div>
 
-      {banner_franchise()}
+      {banner_franchise(inline=True)}
 
       <div class="prose prose-continued">
         {prose_second}
