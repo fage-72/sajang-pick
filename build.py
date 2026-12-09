@@ -22,6 +22,12 @@ SITE_TAGLINE = "식당·자영업 장비·비품 실전 비교"
 DISCLOSURE = ("이 게시물은 쿠팡 파트너스 활동의 일환으로, "
               "이에 따른 일정액의 수수료를 제공받을 수 있습니다.")
 
+# 파트너 배너(전수창업 안내)와 제휴 입점 문의 배너 설정
+FRANCHISE_URL = "https://www.donpremier.com/"
+FRANCHISE_TEL = "010-6297-6231"
+PARTNER_EMAIL = "shootjh@gmail.com"
+PARTNER_MAIL_SUBJECT = "[사장픽] 광고·제휴 입점 문의"
+
 ROOT_DIR = Path(__file__).resolve().parent
 DOCS = ROOT_DIR / "docs"
 ASSETS_SRC = ROOT_DIR / "assets"
@@ -225,6 +231,54 @@ def footer(root):
 </footer>"""
 
 
+def banner_franchise(compact=False):
+    """돈 프리미어 전수창업 안내 배너.
+
+    쿠팡 파트너스 CTA 와 섞이지 않도록 '파트너 안내 · AD' 배지를 달고,
+    링크에는 sponsored 대신 noopener 만 붙인다(자사 사업 안내).
+    """
+    points = ""
+    lede = ("서울 일원동에서 수제 돈카츠 전문점 <strong>돈 프리미어</strong>를 운영하며 쌓은 "
+            "조리 기술·소스·운영 노하우를 전수합니다. 매출·원가·인건비까지 실제 숫자로 정리한 "
+            "손익 구조도 함께 공개합니다.")
+    if compact:
+        lede = ("조리 기술·소스·운영 노하우와 매출·원가·인건비 실전 손익 구조까지, "
+                "돈 프리미어가 그대로 전수합니다.")
+    else:
+        points = """\n  <ul class="promo-points">
+    <li>돈카츠 조리 기술과 소스 레시피 전수</li>
+    <li>주방 동선·메뉴 구성·재료 발주까지 운영 노하우</li>
+    <li>매출·원가·인건비 실전 손익 구조 공개</li>
+  </ul>"""
+    return f"""<section class="promo promo-franchise{' promo-compact' if compact else ''}" aria-label="돈 프리미어 전수창업 안내 (파트너 안내)">
+  <p class="promo-badge">파트너 안내 · AD</p>
+  <h2>{'수제 돈카츠 주방, 그대로 넘겨드립니다' if compact else '수제 돈카츠, 그 주방을 그대로 넘겨드립니다'}</h2>
+  <p class="promo-lede">{lede}</p>{points}
+  <div class="promo-actions">
+    <a class="promo-btn promo-btn-primary" href="{FRANCHISE_URL}" target="_blank" rel="noopener">돈 프리미어 바로가기 <span aria-hidden="true">→</span></a>
+    <a class="promo-btn promo-btn-line" href="tel:{FRANCHISE_TEL}">전화 상담 {FRANCHISE_TEL}</a>
+  </div>
+  <p class="promo-note">전수창업·창업 상담 매일 10:00~21:00 · 돈 프리미어 (서울 강남구 일원동)</p>
+</section>"""
+
+
+def banner_partner():
+    """업체 광고·제휴 입점 문의 배너 (메일 + 주소 복사)."""
+    subject = urllib.parse.quote(PARTNER_MAIL_SUBJECT)
+    return f"""<section class="promo promo-partner" aria-label="업체 광고·제휴 입점 문의">
+  <p class="promo-badge">AD · 제휴 입점</p>
+  <h2>사장님 가게에 필요한 업체, 사장픽에서 소개합니다</h2>
+  <p class="promo-lede">주방설비, 식자재 도매, 포스·키오스크, 세무·노무처럼 자영업·식당 사장님이 실제로 찾는 업체의 광고·제휴 입점 문의를 받고 있습니다. 업체명과 취급 품목, 연락처를 적어 보내 주시면 검토 후 안내해 드립니다.</p>
+  <div class="promo-actions">
+    <a class="promo-btn promo-btn-primary" href="mailto:{PARTNER_EMAIL}?subject={subject}">광고·제휴 입점 문의하기 <span aria-hidden="true">→</span></a>
+    <button class="copy-btn" type="button" data-copy="{PARTNER_EMAIL}" aria-label="이메일 주소 {PARTNER_EMAIL} 복사">
+      <span class="copy-mail">{PARTNER_EMAIL}</span><span class="copy-label">복사</span>
+    </button>
+  </div>
+  <p class="promo-note">메일을 보낼 때 제목의 [사장픽] 광고·제휴 입점 문의 는 그대로 두고, 업체명·취급 품목·연락처를 적어 주세요.</p>
+</section>"""
+
+
 def disclosure_block(compact=False):
     if compact:
         return f"""  <div class="disclosure">
@@ -359,10 +413,14 @@ def build_article(guide, root="../"):
     ld = [ld_article, ld_crumb, ld_faq]
 
     key_items = "".join(f"<li>{t}</li>" for t in guide["conclusion"])
-    sections = []
+    chunks = []
     for sec in guide["sections"]:
-        sections.append(f'<h2 id="{sec["id"]}">{escape(sec["h2"])}</h2>')
-        sections.append(render_blocks(sec["blocks"]))
+        chunks.append(f'<h2 id="{sec["id"]}">{escape(sec["h2"])}</h2>\n'
+                      + render_blocks(sec["blocks"]))
+    # 본문 중간에 전수창업 배너를 넣기 위해 섹션을 앞뒤로 나눈다.
+    mid = max(1, len(chunks) // 2)
+    prose_first = "\n        ".join(chunks[:mid])
+    prose_second = "\n        ".join(chunks[mid:])
     cost_items = "".join(f"<li>{t}</li>" for t in guide["cost_tips"])
     figure_html = ""
     if img_file:
@@ -399,7 +457,13 @@ def build_article(guide, root="../"):
 
     <div class="wrap article-body">
       <div class="prose">
-        {"".join(sections)}
+        {prose_first}
+      </div>
+
+      {banner_franchise()}
+
+      <div class="prose prose-continued">
+        {prose_second}
       </div>
 
       <section class="costs" aria-labelledby="cost-heading">
@@ -407,15 +471,20 @@ def build_article(guide, root="../"):
         <ul>{cost_items}</ul>
       </section>
 
+      {banner_franchise(compact=True)}
+
       {render_cta(slug, root)}
 
       {render_faq(guide["faq"])}
 
       {render_related(guide, root)}
+
+      {banner_partner()}
     </div>
   </article>
 </main>
 {footer(root)}
+<script src="{root}assets/app.js?v={ASSET_VER}" defer></script>
 </body>
 </html>"""
     return head(title, guide["meta_desc"], url, root, "article", ld,
@@ -552,6 +621,12 @@ def build_index():
     </div>
   </section>
 
+  <section class="section" id="franchise">
+    <div class="wrap">
+      {banner_franchise()}
+    </div>
+  </section>
+
   <span id="food" class="anchor-target" aria-hidden="true"></span>
   <section class="section" id="guides">
     <div class="wrap">
@@ -597,6 +672,12 @@ def build_index():
       </div>
     </div>
   </section>
+
+  <section class="section" id="partner">
+    <div class="wrap">
+      {banner_partner()}
+    </div>
+  </section>
 </main>
 {footer(root)}
 <script src="assets/app.js?v={ASSET_VER}" defer></script>
@@ -632,18 +713,22 @@ def build_about():
       <p>이 사이트의 일부 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다. 링크를 통해 구매하셔도 구매 가격은 동일합니다.</p>
       <p>수수료는 어떤 제품을 다루고 어떻게 평가하는지에 영향을 주지 않습니다. 제품을 소개하지 않는 편이 더 정확한 경우에는 소개하지 않습니다.</p>
 
+      <h2>광고·제휴 입점 문의</h2>
+      <p>주방설비, 식자재 도매, 포스·키오스크, 세무·노무처럼 자영업·식당 사장님께 필요한 업체의 광고·제휴 입점 문의는 <a href="mailto:shootjh@gmail.com?subject=%5B%EC%82%AC%EC%9E%A5%ED%94%BD%5D%20%EA%B4%91%EA%B3%A0%C2%B7%EC%A0%9C%ED%9C%B4%20%EC%9E%85%EC%A0%90%20%EB%AC%B8%EC%9D%98">shootjh@gmail.com</a> 으로 받습니다. 메일 제목에 [사장픽] 광고·제휴 입점 문의 를 적고, 업체명·취급 품목·연락처를 함께 보내 주세요.</p>
+      <p>전수창업 상담은 사이트 운영자가 운영하는 수제 돈카츠 매장 돈 프리미어(<a href="https://www.donpremier.com/" target="_blank" rel="noopener">donpremier.com</a>)에서 010-6297-6231, 매일 10:00~21:00에 받습니다. 이 안내는 쿠팡 파트너스 수수료와 무관한 자체 홍보입니다.</p>
+
       <h2>가격과 사양</h2>
       <p>가격, 재고, 사양, 배송 조건은 판매처와 시점에 따라 달라집니다. 본문에 적은 예산 범위는 작성 시점의 일반적인 시세를 바탕으로 한 어림값이며, 실제 결제 금액은 링크를 연 판매 페이지가 기준입니다.</p>
 
       <h2>개인정보</h2>
-      <p>이 사이트는 회원가입, 댓글, 문의 폼을 운영하지 않으며 방문자의 개인정보를 직접 수집·저장하지 않습니다. 쿠팡 파트너스 링크를 통해 이동한 뒤의 쿠키와 개인정보 처리에는 쿠팡의 정책이 적용됩니다. 호스팅 사업자(GitHub Pages)가 접속 기록을 처리할 수 있습니다.</p>
+      <p>이 사이트는 회원가입, 댓글, 문의 폼을 운영하지 않으며 방문자의 개인정보를 직접 수집·저장하지 않습니다. 광고·제휴 문의는 이메일로만 받고, 받은 메일 주소와 내용은 답변 목적으로만 사용합니다. 쿠팡 파트너스 링크를 통해 이동한 뒤의 쿠키와 개인정보 처리에는 쿠팡의 정책이 적용됩니다. 호스팅 사업자(GitHub Pages)가 접속 기록을 처리할 수 있습니다.</p>
 
       <h2>면책</h2>
       <p>본 사이트의 내용은 정보 제공을 목적으로 하며, 특정 제품의 구매를 권유하거나 성능을 보증하지 않습니다. 제품 사용 중 발생한 문제는 판매처의 보증 조건과 제조사의 안내를 따릅니다. 안전·위생 관련 제도는 관할 기관의 최신 공지를 함께 확인하세요.</p>
 
       <div class="box">
         <strong>사이트 운영</strong><br>
-        사장픽은 정적 사이트로 운영되며, 호스팅은 GitHub Pages를 사용합니다. 별도의 문의 창구를 두지 않으므로, 내용 정정이 필요한 경우 사이트 저장소를 통해 반영합니다.
+        사장픽은 정적 사이트로 운영되며, 호스팅은 GitHub Pages를 사용합니다. 광고·제휴 입점과 내용 정정 문의는 shootjh@gmail.com 으로 받습니다.
       </div>
     </div>
   </div>

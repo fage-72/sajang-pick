@@ -53,4 +53,40 @@
   document.querySelectorAll('#food, #guides, #quick').forEach(function (el) {
     el.style.scrollMarginTop = '78px';
   });
+
+  // 제휴 문의 배너: 이메일 주소 복사
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var label = btn.querySelector('.copy-label');
+    var timer = null;
+    var done = function () {
+      btn.classList.add('is-copied');
+      if (label) {
+        label.textContent = '복사됨';
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          label.textContent = '복사';
+          btn.classList.remove('is-copied');
+        }, 1800);
+      }
+    };
+    var fallback = function (text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'absolute';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* no-op */ }
+      document.body.removeChild(ta);
+    };
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); });
+      } else {
+        fallback(text);
+      }
+    });
+  });
 })();
