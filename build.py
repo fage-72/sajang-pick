@@ -397,7 +397,8 @@ def build_article(guide, root="../"):
         "@type": "BreadcrumbList",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "홈", "item": rel("")},
-            {"@type": "ListItem", "position": 2, "name": guide["cat"]},
+            {"@type": "ListItem", "position": 2, "name": guide["cat"],
+             "item": rel(f"#{guide['cat_key']}")},
             {"@type": "ListItem", "position": 3, "name": guide["h1"], "item": url},
         ],
     }
