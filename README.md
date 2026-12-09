@@ -43,6 +43,21 @@ python3 build.py
 모든 CTA 버튼에는 `rel="sponsored noopener noreferrer"` 와 `target="_blank"` 가 붙고,
 글 상단·CTA 하단·푸터에 대가성 문구가 들어갑니다. 문구는 `build.py` 의 `DISCLOSURE` 상수 한 곳에서 관리합니다.
 
+## 파트너·제휴 배너
+
+쿠팡 파트너스 CTA와 구분되는 두 가지 자체 배너가 `build.py`에 있습니다.
+
+- `banner_franchise(compact=False, inline=False)` — 돈 프리미어 전수창업 안내. '파트너 안내 · AD' 배지.
+  홈 중간(선택 기준 표 아래)에는 기본형, 가이드 본문 중간에는 `inline=True`(본문 칼럼 폭),
+  가이드 본문 하단(유지비 박스 아래)에는 `compact=True`로 들어갑니다.
+- `banner_partner()` — 업체 광고·제휴 입점 문의. 'AD · 제휴 입점' 배지, mailto 버튼과
+  이메일 복사 버튼(`data-copy`, 동작은 `assets/app.js`). 홈 하단과 가이드 하단에 들어갑니다.
+
+연결 주소·전화·메일은 `build.py` 상단의 `FRANCHISE_URL` / `FRANCHISE_TEL` /
+`PARTNER_EMAIL` / `PARTNER_MAIL_SUBJECT` 에서 바꿉니다. 스타일은 `assets/style.css`의
+`/* partner promo */` 블록(`.promo`, `.promo-franchise`, `.promo-partner`, `.copy-btn`)입니다.
+쿠팡 추적 링크 30개와 대가성 문구(`DISCLOSURE`)는 이 배너들과 별개로 유지됩니다.
+
 ## 가이드 추가하기
 
 `content_g1.py` / `content_g2.py` / `content_food.py` 의 `GUIDES` 리스트에 항목을 추가하고,
